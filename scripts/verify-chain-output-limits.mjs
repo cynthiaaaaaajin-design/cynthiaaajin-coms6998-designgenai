@@ -6,7 +6,7 @@ import {buildStepRequest} from '@tripsync/chain-runtime';
 
 const source=readFileSync('packages/chain-runtime/index.js','utf8');
 const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-async function run(responses,{schema,validate}={}) {
+async function run(responses,{schema,validate,thinkingLevel,timeout}={}) {
   const calls=[],outputs=[];
   class GoogleGenAI {
     models={generateContent:async request=>{
@@ -23,7 +23,7 @@ async function run(responses,{schema,validate}={}) {
     if(name==='./prompt.js')return {buildStepRequest};
     throw Error(name);
   }});
-  const result=loaded.exports.executeChain({steps:[{id:'step',name:'Plan',prompt:'Use {{input}}'}],input:'Fourteen days and booked transport',apiKey:'fixture',model:'fixture',schema,validate,onStep:async output=>outputs.push(output)});
+  const result=loaded.exports.executeChain({steps:[{id:'step',name:'Plan',prompt:'Use {{input}}'}],input:'Fourteen days and booked transport',apiKey:'fixture',model:'fixture',schema,validate,thinkingLevel,timeout,onStep:async output=>outputs.push(output)});
   return {result,calls,outputs};
 }
 const response=(finishReason,text)=>({candidates:[{finishReason}],text,modelVersion:'fixture',usageMetadata:{thoughtsTokenCount:4000,candidatesTokenCount:0}});
@@ -33,6 +33,10 @@ const recovered=await run([response('MAX_TOKENS','DO NOT SAVE partial'),response
 await recovered.result;assert.deepEqual(recovered.calls.map(c=>c.config.maxOutputTokens),[4000,16000]);
 assert.equal(recovered.calls[0].contents[0].parts[0].text,recovered.calls[1].contents[0].parts[0].text);
 assert.equal(recovered.outputs.length,1);assert.equal(recovered.outputs[0].text,'Complete summary');
+const longTrip=await run([response('MAX_TOKENS','partial'),response('STOP','Complete summary')],{thinkingLevel:'LOW',timeout:90000});
+await longTrip.result;
+assert.ok(longTrip.calls.every(c=>c.config.thinkingConfig.thinkingLevel==='LOW'&&c.config.httpOptions.timeout===90000));
+assert.equal(normal.calls[0].config.thinkingConfig,undefined);
 let validations=0;
 const final=await run([response('MAX_TOKENS','partial JSON'),response('STOP','{"activities":[]}')],{schema:{type:'object'},validate:()=>{validations++;}});
 await final.result;assert.deepEqual(final.calls.map(c=>c.config.maxOutputTokens),[16000,32000]);assert.equal(validations,1);
