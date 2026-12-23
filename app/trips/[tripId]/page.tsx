@@ -213,14 +213,14 @@ export default async function TripDetail({ params, searchParams }: {
             </div>}
             <PlanningHistory tripId={tripId} versions={versions} selectedId={version.id} reviews={planningReviews} />
             <ItineraryVersionSelector tripId={tripId} versions={versions} selectedId={version.id} />
-            <p className="mt-3 text-sm text-slate-500">{isCurrent ? 'Your latest saved plan.' : 'An earlier saved plan. Votes are read-only for this version.'} Check opening hours and availability before you go.</p>
-            {!isCurrent && <Link href={`/trips/${tripId}`} className="button-secondary mt-4">Back to current itinerary</Link>}
-            <SuggestionsCenter key={`suggestions:${version.id}`} tripId={tripId} requests={requests} people={preferencePeople} items={items} isOwner={isOwner} isCurrent={isCurrent} versionNumber={version.version_number} error={requestsError} />
+            <p className="mt-3 text-sm text-slate-500">{!itemsError && !items.length ? 'No complete itinerary has been saved for this version yet.' : isCurrent ? 'Your latest saved plan.' : 'An earlier saved plan. Votes are read-only for this version.'} Check opening hours and availability before you go.</p>
+            {!isCurrent && publishedId && <Link href={`/trips/${tripId}`} className="button-secondary mt-4">Back to current itinerary</Link>}
+            {items.length > 0 && <SuggestionsCenter key={`suggestions:${version.id}`} tripId={tripId} requests={requests} people={preferencePeople} items={items} isOwner={isOwner} isCurrent={isCurrent} versionNumber={version.version_number} error={requestsError} />}
             {itemsError ? (
               <p className="notice mt-6" role="alert">Your activities could not be loaded. Please refresh to try again.</p>
             ) : items.length === 0 ? (
               <div className="notice mt-6">
-                <p>Something went wrong while saving this itinerary.</p>
+                <p>This generation attempt did not produce a complete saved itinerary. Your trip details, preferences and bookings are still saved.</p>
                 {isOwner && ['ai_initial', 'ai_revision'].includes(version.source) && <RepairItineraryButton key={version.id} tripId={tripId} versionId={version.id} />}
               </div>
             ) : <ItineraryWorkspace tripId={tripId} versionId={version.id} items={items} days={generationIssue ? 0 : tripDayCount(trip.start_date, trip.end_date)} isOwner={isOwner} isCurrent={isCurrent} proposals={proposals} people={preferencePeople} changed={preferenceChanges} loadError={editingError || !!generationIssue}>

@@ -5,6 +5,7 @@ import {createClient} from './supabase/server';
 import type {GenerationContext} from './generation-context';
 import {parseActivities} from './itinerary';
 import {parseProposal} from './itinerary-editing';
+import {logGeminiError} from './gemini-errors';
 
 export const publishedChainsEnabled=()=>process.env.TRIPSYNC_STUDIO_ENABLED==='true';
 export async function chainGateway(action:string,data:Record<string,unknown>) {
@@ -28,6 +29,7 @@ export async function runPublishedChain(prompt:string,days:number,context:Genera
     return {text:result.text,id:run.id};
   } catch(error) {
     await chainGateway('fail',{id:run.id,error:'AI generation or validation failed.'}).catch(()=>{});
+    await logGeminiError(error,'Published workflow execution');
     throw error;
   }
 }

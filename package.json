@@ -25,7 +25,7 @@
     "@google/genai": "^2.27.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
-    "@tripsync/chain-runtime": "file:vendor/tripsync-chain-runtime-1.0.1.tgz",
+    "@tripsync/chain-runtime": "file:vendor/tripsync-chain-runtime-1.0.2.tgz",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",

@@ -64,6 +64,7 @@ async function scenario(options = {}) {
     },
   };
   const { POST } = load('../app/api/trips/[tripId]/generate/route.ts', {
+    '@/lib/reservations-server':{reservationContext:async()=>[],reservationPrompt:()=>''},
     '@/lib/published-chain':{chainGateway:async(action,data)=>{calls.push({operation:'gateway',action,data});if(options.gatewayError)throw Error('Persistence failed');return {}; }},
     '@/lib/collaboration': load('../lib/collaboration.ts'),
     '@/lib/itinerary-editing-server': { preferenceSnapshot: async () => { if (options.preferencesError) throw new Error('Unavailable'); return { participants: ['owner', 'member'], preferences: options.group ?? [] }; } },
